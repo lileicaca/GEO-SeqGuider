@@ -8,6 +8,7 @@ from torch.utils.data import DataLoader, Dataset, RandomSampler, SequentialSampl
 from tqdm import tqdm, trange
 from transformers.models import llama
 import matplotlib
+from intergration import mianDecodedModelPrediction
 matplotlib.use("Agg")
 from transformers import PreTrainedModel
 
@@ -183,6 +184,8 @@ def singleCrispPrediction(args, model: PreTrainedModel):
                 logger.info("Error:: can't record sequence and prediction with different size")
             for index in range(len(deSequences)):
                 out.write(deSequences[index] + '\t' + str(pred[index][0]) + '\n')
+    # 
+    mianDecodedModelPrediction(args.output_dir)
 
 def mutilCrispPrediction(args, model: PreTrainedModel):
     os.makedirs(args.output_dir, exist_ok=True)
@@ -213,6 +216,7 @@ def mutilCrispPrediction(args, model: PreTrainedModel):
                     logger.info("Error:: can't record sequence and prediction with different count")
                 for index in range(len(deSequences)):
                     out.write(deSequences[index] + '\t' + str(pred[index][0]) + '\n')
+    mianDecodedModelPrediction(args.output_dir)
 
 def main(args):
     # Setup CUDA, GPU
@@ -230,8 +234,6 @@ def main(args):
     # Load model weights based on parameter -- model_path
     if args.model_path:
         llamaConfiguration = llama.LlamaConfig.from_pretrained(args.model_path, cache_dir=None)
-        # llamaConfiguration.num_labels = 1
-        # llamaConfiguration.pad_token_id = 0
         model = llama.LlamaForSequenceClassification.from_pretrained(
             args.model_path,
             from_tf=bool(".ckpt" in args.model_path),
